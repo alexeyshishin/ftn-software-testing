@@ -3,3 +3,8 @@ CLAUDE.md
 .claude/
 .as-skill/
 .memory-bank/
+swarm-report/
+node_modules/
+playwright-report/
+test-results/
+blob-report/
