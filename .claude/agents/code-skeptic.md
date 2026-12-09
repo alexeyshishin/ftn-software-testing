@@ -1,0 +1,1 @@
+/Users/user/01.my-projects/05.github/as-skill/domains/code/agents/code-skeptic.md
