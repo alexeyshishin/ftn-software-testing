@@ -33,12 +33,31 @@ function resolveBaseUrl(raw: string | undefined): string {
   return parsed.toString();
 }
 
+const CI_WORKERS = 3;
+const LOCAL_WORKERS = 1;
+const CI_GLOBAL_TIMEOUT_MS = 10 * 60 * 1000;
+const NO_GLOBAL_TIMEOUT_MS = 0;
+const FALSY_CI_VALUES = ['', 'false', '0'];
+const REPORT_FILE = 'test-report/report.md';
+
+function isCi(env: NodeJS.ProcessEnv): boolean {
+  return !FALSY_CI_VALUES.includes((env.CI ?? '').trim().toLowerCase());
+}
+
+const ci = isCi(process.env);
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   retries: 0,
-  forbidOnly: !!process.env.CI,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  workers: ci ? CI_WORKERS : LOCAL_WORKERS,
+  forbidOnly: ci,
+  globalTimeout: ci ? CI_GLOBAL_TIMEOUT_MS : NO_GLOBAL_TIMEOUT_MS,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['./reporters/markdown-reporter.ts', { outputFile: REPORT_FILE }],
+  ],
   use: {
     baseURL: resolveBaseUrl(process.env.BASE_URL),
     locale: 'en-US',
