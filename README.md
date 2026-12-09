@@ -33,6 +33,8 @@ python3 -m http.server 8080 --directory docs
 BASE_URL=http://localhost:8080/ npm test
 ```
 
+Locally the suite runs on one worker. When `CI` is set to anything except `false` or `0`, it runs on three. Every run writes a Markdown summary to `test-report/report.md`: how many tests ran, passed, failed and were skipped, and for each failed test the element from the failing locator in the error.
+
 Other scripts: `npm run typecheck` checks the types, `npm run lint` lints `docs/` with Biome, `npm run report` opens the last HTML report.
 
 ## Git hooks
@@ -46,4 +48,6 @@ Biome runs with `preset: "all"` and every rule group set to `error`, so any find
 
 ## CI
 
-`.github/workflows/playwright.yml` starts only by hand (`workflow_dispatch`). It takes a `base_url` input or the `BASE_URL` repository variable, runs the tests and, on failure, uploads the report and traces. It does not deploy the page.
+`.github/workflows/playwright.yml` starts only by hand (`workflow_dispatch`). It takes a `base_url` input or the `BASE_URL` repository variable and runs the tests on three workers. It does not deploy the page.
+
+Every run uploads a `test-report` artifact with `report.md`, green or red. If the run stops before the tests finish, for example when `base_url` is empty or unreachable, the file is a short stub with the outcome of each step. On failure the workflow also uploads `playwright-results`: the HTML report and traces.
