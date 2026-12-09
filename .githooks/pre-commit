@@ -1,0 +1,2 @@
+#!/bin/sh
+exec npx biome lint --staged --no-errors-on-unmatched --error-on-warnings

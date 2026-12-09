@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+npx biome lint --error-on-warnings
+npm run typecheck
+sh scripts/test-local.sh
