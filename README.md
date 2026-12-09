@@ -1,0 +1,47 @@
+# ui-playground
+
+A static page with 13 UI widgets and the Playwright tests that click through them.
+
+The page lives in `docs/` and is plain HTML, CSS and vanilla JS with no build step. It has a counter, toggle, checkbox group, radio buttons, text input, form validation, select, accordion, tabs, modal, todo list, slider and tooltip.
+
+GitHub Pages serves it from the `main` branch, folder `/docs`, at https://alexeyshishin.github.io/ftn-software-testing/ once `docs/` is merged.
+
+## Install
+
+Node 20 or newer is required.
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+## Run the tests
+
+The tests in `tests/` run in Chromium against a deployed page. `BASE_URL` is required: the config throws without it.
+
+```bash
+BASE_URL=https://alexeyshishin.github.io/ftn-software-testing/ npm test
+```
+
+To test the local copy, serve `docs/` and point `BASE_URL` at it.
+
+```bash
+python3 -m http.server 8080 --directory docs
+```
+
+```bash
+BASE_URL=http://localhost:8080/ npm test
+```
+
+Other scripts: `npm run typecheck` checks the types, `npm run lint` lints `docs/` with Biome, `npm run report` opens the last HTML report.
+
+## Git hooks
+
+`npm ci` runs the `prepare` script, which points `core.hooksPath` at `.githooks/`. No extra hook manager is needed.
+
+- `pre-commit` runs `biome lint --staged --error-on-warnings`, so staged JS, CSS and HTML files in `docs/` are linted and any warning or error blocks the commit.
+- `pre-push` runs `biome lint --error-on-warnings` over all of `docs/`, then `npm run typecheck`, then `scripts/test-local.sh`. The script serves `docs/` on a free local port and runs the Playwright suite against it, so Chromium must be installed (`npx playwright install chromium`).
+
+## CI
+
+`.github/workflows/playwright.yml` starts only by hand (`workflow_dispatch`). It takes a `base_url` input or the `BASE_URL` repository variable, runs the tests and, on failure, uploads the report and traces. It does not deploy the page.
