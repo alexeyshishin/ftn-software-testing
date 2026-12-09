@@ -46,7 +46,28 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run tests
+        id: tests
         run: npm test
+
+      - name: Ensure report exists
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          test -f test-report/report.md || {
+            mkdir -p test-report
+            printf '# Test report\n\n- Result: not completed\n- Run tests step: %s\n- Job status: %s\n\nThe run stopped before the tests finished. A skipped Run tests step means an earlier step failed: see the job log.\n' "$TEST_OUTCOME" "$JOB_STATUS" > test-report/report.md
+          }
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: test-report/report.md
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Upload report and traces
         if: failure()
