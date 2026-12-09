@@ -19,15 +19,13 @@
     "enabled": true,
     "rules": {
       "preset": "all",
-      "suspicious": {
-        "noRedundantUseStrict": "off"
-      },
-      "complexity": {
-        "noImportantStyles": "off"
-      },
-      "a11y": {
-        "useSemanticElements": "off"
-      }
+      "a11y": "error",
+      "complexity": "error",
+      "correctness": "error",
+      "performance": "error",
+      "security": "error",
+      "style": "error",
+      "suspicious": "error"
     }
   },
   "javascript": {
@@ -45,5 +43,27 @@
     "linter": {
       "enabled": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["docs/styles.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["docs/index.html"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    }
+  ]
 }

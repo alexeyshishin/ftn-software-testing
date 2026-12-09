@@ -39,6 +39,8 @@ Other scripts: `npm run typecheck` checks the types, `npm run lint` lints `docs/
 
 `npm ci` runs the `prepare` script, which points `core.hooksPath` at `.githooks/`. No extra hook manager is needed.
 
+Biome runs with `preset: "all"` and every rule group set to `error`, so any finding is blocking. The only exceptions are the per-file overrides in `biome.json`: `noImportantStyles` for `docs/styles.css` and `useSemanticElements` for `docs/index.html`.
+
 - `pre-commit` runs `biome lint --staged --error-on-warnings`, so staged JS, CSS and HTML files in `docs/` are linted and any warning or error blocks the commit.
 - `pre-push` runs `biome lint --error-on-warnings` over all of `docs/`, then `npm run typecheck`, then `scripts/test-local.sh`. The script serves `docs/` on a free local port and runs the Playwright suite against it, so Chromium must be installed (`npx playwright install chromium`).
 
