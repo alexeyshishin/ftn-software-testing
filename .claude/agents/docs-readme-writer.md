@@ -1,1 +1,0 @@
-/Users/user/01.my-projects/05.github/as-skill/domains/docs/agents/docs-readme-writer.md
