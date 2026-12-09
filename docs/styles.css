@@ -1,0 +1,213 @@
+[hidden] {
+  display: none !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 1rem;
+  max-width: 48rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+h1 {
+  margin: 0 0 1rem;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+section {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid #c8c8c8;
+  border-radius: 0.5rem;
+}
+
+p {
+  margin: 0.5rem 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c8c8c8;
+}
+
+label {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+}
+
+fieldset label {
+  display: block;
+}
+
+input[type="text"],
+input[type="email"],
+select {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  padding: 0.375rem 0.5rem;
+  font: inherit;
+  border: 1px solid #767676;
+  border-radius: 0.25rem;
+}
+
+.actions input[type="text"] {
+  display: inline-block;
+  width: auto;
+}
+
+button {
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  color: #1a1a1a;
+  background: #f0f0f0;
+  border: 1px solid #767676;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  color: #6b6b6b;
+  background: #e4e4e4;
+  cursor: not-allowed;
+}
+
+button[role="switch"][aria-checked="true"] {
+  color: #ffffff;
+  background: #1b6e3c;
+  border-color: #1b6e3c;
+}
+
+button[role="tab"][aria-selected="true"] {
+  font-weight: 700;
+  background: #dbe8ff;
+  border-color: #2a5bd7;
+}
+
+:focus-visible {
+  outline: 3px solid #2a5bd7;
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.field {
+  margin: 0 0 0.75rem;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: #b00020;
+}
+
+.success {
+  color: #1b6e3c;
+}
+
+.accordion-item {
+  margin: 0 0 0.5rem;
+}
+
+.accordion-item button {
+  width: 100%;
+  text-align: left;
+}
+
+[role="region"],
+[role="tabpanel"] {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c8c8c8;
+  border-top: 0;
+}
+
+[role="tablist"] {
+  display: flex;
+  gap: 0.25rem;
+}
+
+ul[data-testid="todo-list"] {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul[data-testid="todo-list"] li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+}
+
+ul[data-testid="todo-list"] label {
+  margin: 0;
+}
+
+.is-done span {
+  text-decoration: line-through;
+  color: #6b6b6b;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+}
+
+.progress {
+  width: 100%;
+  max-width: 20rem;
+  height: 0.75rem;
+  overflow: hidden;
+  background: #e4e4e4;
+  border-radius: 0.375rem;
+}
+
+.progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #2a5bd7;
+}
+
+.tooltip {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  color: #ffffff;
+  background: #333333;
+  border-radius: 0.25rem;
+}
+
+dialog {
+  padding: 1rem;
+  border: 1px solid #767676;
+  border-radius: 0.5rem;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}

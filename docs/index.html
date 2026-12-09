@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1 data-testid="page-title">UI Playground</h1>
+  </header>
+  <main>
+    <section data-testid="widget-counter" aria-labelledby="counter-heading">
+      <h2 id="counter-heading">Counter</h2>
+      <p>Value: <span data-testid="counter-value">0</span></p>
+      <div class="actions">
+        <button type="button" data-testid="counter-decrement" disabled>Decrement</button>
+        <button type="button" data-testid="counter-increment">Increment</button>
+        <button type="button" data-testid="counter-reset">Reset</button>
+      </div>
+    </section>
+
+    <section data-testid="widget-toggle" aria-labelledby="toggle-heading">
+      <h2 id="toggle-heading">Toggle</h2>
+      <div class="actions">
+        <button type="button" role="switch" aria-checked="false" data-testid="toggle-switch">Notifications</button>
+        <span data-testid="toggle-status">Off</span>
+      </div>
+    </section>
+
+    <section data-testid="widget-checkbox" aria-labelledby="checkbox-heading">
+      <h2 id="checkbox-heading">Checkbox</h2>
+      <fieldset>
+        <legend>Items</legend>
+        <label><input type="checkbox" data-testid="checkbox-all"> Select all</label>
+        <label><input type="checkbox" data-testid="checkbox-item-a"> Item A</label>
+        <label><input type="checkbox" data-testid="checkbox-item-b"> Item B</label>
+        <label><input type="checkbox" data-testid="checkbox-item-c"> Item C</label>
+      </fieldset>
+      <p data-testid="checkbox-count">0 of 3 selected</p>
+    </section>
+
+    <section data-testid="widget-radio" aria-labelledby="radio-heading">
+      <h2 id="radio-heading">Radio</h2>
+      <fieldset>
+        <legend>Size</legend>
+        <label><input type="radio" name="size" value="small" data-testid="radio-size-small"> Small</label>
+        <label><input type="radio" name="size" value="medium" data-testid="radio-size-medium"> Medium</label>
+        <label><input type="radio" name="size" value="large" data-testid="radio-size-large"> Large</label>
+      </fieldset>
+      <p data-testid="radio-result">Size: none</p>
+    </section>
+
+    <section data-testid="widget-text" aria-labelledby="text-heading">
+      <h2 id="text-heading">Text input</h2>
+      <label for="text-input">Text</label>
+      <input id="text-input" type="text" maxlength="20" autocomplete="off" data-testid="text-input">
+      <p>Echo: <span data-testid="text-echo">(empty)</span></p>
+      <p data-testid="text-count">0 / 20</p>
+      <button type="button" data-testid="text-clear" disabled>Clear</button>
+    </section>
+
+    <section data-testid="widget-form" aria-labelledby="form-heading">
+      <h2 id="form-heading">Form</h2>
+      <form novalidate>
+        <div class="field">
+          <label for="form-name">Name</label>
+          <input id="form-name" name="name" type="text" autocomplete="off" data-testid="form-name">
+          <p id="form-name-error" class="error" data-testid="form-name-error" hidden>Name must be at least 2 characters</p>
+        </div>
+        <div class="field">
+          <label for="form-email">Email</label>
+          <input id="form-email" name="email" type="email" autocomplete="off" data-testid="form-email">
+          <p id="form-email-error" class="error" data-testid="form-email-error" hidden>Enter a valid email</p>
+        </div>
+        <div class="actions">
+          <button type="submit" data-testid="form-submit">Submit</button>
+          <button type="reset" data-testid="form-reset">Reset form</button>
+        </div>
+        <p class="success" data-testid="form-success" hidden></p>
+      </form>
+    </section>
+
+    <section data-testid="widget-select" aria-labelledby="select-heading">
+      <h2 id="select-heading">Select</h2>
+      <label for="select-fruit">Fruit</label>
+      <select id="select-fruit" data-testid="select-fruit">
+        <option value="">Choose...</option>
+        <option value="apple">apple</option>
+        <option value="banana">banana</option>
+        <option value="cherry">cherry</option>
+      </select>
+      <p data-testid="select-result">Selected: none</p>
+    </section>
+
+    <section data-testid="widget-accordion" aria-labelledby="accordion-heading">
+      <h2 id="accordion-heading">Accordion</h2>
+      <div class="accordion-item">
+        <h3>
+          <button type="button" id="accordion-trigger-1" aria-expanded="false" aria-controls="accordion-panel-1" data-testid="accordion-trigger-1">Section 1</button>
+        </h3>
+        <div id="accordion-panel-1" role="region" aria-labelledby="accordion-trigger-1" data-testid="accordion-panel-1" hidden>Content of section 1</div>
+      </div>
+      <div class="accordion-item">
+        <h3>
+          <button type="button" id="accordion-trigger-2" aria-expanded="false" aria-controls="accordion-panel-2" data-testid="accordion-trigger-2">Section 2</button>
+        </h3>
+        <div id="accordion-panel-2" role="region" aria-labelledby="accordion-trigger-2" data-testid="accordion-panel-2" hidden>Content of section 2</div>
+      </div>
+      <div class="accordion-item">
+        <h3>
+          <button type="button" id="accordion-trigger-3" aria-expanded="false" aria-controls="accordion-panel-3" data-testid="accordion-trigger-3">Section 3</button>
+        </h3>
+        <div id="accordion-panel-3" role="region" aria-labelledby="accordion-trigger-3" data-testid="accordion-panel-3" hidden>Content of section 3</div>
+      </div>
+    </section>
+
+    <section data-testid="widget-tabs" aria-labelledby="tabs-heading">
+      <h2 id="tabs-heading">Tabs</h2>
+      <div role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="tabpanel-overview" data-testid="tab-overview">Overview</button>
+        <button type="button" role="tab" id="tab-details" aria-selected="false" aria-controls="tabpanel-details" data-testid="tab-details">Details</button>
+        <button type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="tabpanel-settings" data-testid="tab-settings">Settings</button>
+      </div>
+      <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview" data-testid="tabpanel-overview">Overview content</div>
+      <div role="tabpanel" id="tabpanel-details" aria-labelledby="tab-details" data-testid="tabpanel-details" hidden>Details content</div>
+      <div role="tabpanel" id="tabpanel-settings" aria-labelledby="tab-settings" data-testid="tabpanel-settings" hidden>Settings content</div>
+    </section>
+
+    <section data-testid="widget-modal" aria-labelledby="modal-heading">
+      <h2 id="modal-heading">Modal</h2>
+      <button type="button" data-testid="modal-open">Open dialog</button>
+      <p data-testid="modal-result">No decision</p>
+      <dialog data-testid="modal-dialog" aria-labelledby="modal-dialog-title">
+        <form method="dialog" novalidate>
+          <h3 id="modal-dialog-title">Confirm action</h3>
+          <p>Do you want to continue?</p>
+          <div class="actions">
+            <button type="submit" value="cancel" data-testid="modal-cancel">Cancel</button>
+            <button type="submit" value="confirm" data-testid="modal-confirm">Confirm</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <section data-testid="widget-todo" aria-labelledby="todo-heading">
+      <h2 id="todo-heading">Todo list</h2>
+      <label for="todo-input">New task</label>
+      <div class="actions">
+        <input id="todo-input" type="text" autocomplete="off" data-testid="todo-input">
+        <button type="button" data-testid="todo-add" disabled>Add</button>
+      </div>
+      <ul data-testid="todo-list"></ul>
+      <p data-testid="todo-empty">No tasks yet</p>
+      <p data-testid="todo-remaining">0 items left</p>
+    </section>
+
+    <section data-testid="widget-slider" aria-labelledby="slider-heading">
+      <h2 id="slider-heading">Slider</h2>
+      <label for="slider-input">Level</label>
+      <input id="slider-input" type="range" min="0" max="100" step="1" value="0" data-testid="slider-input">
+      <p>Value: <span data-testid="slider-value">0%</span></p>
+      <p>Level: <span data-testid="slider-level">Low</span></p>
+      <div class="progress" role="progressbar" aria-label="Slider progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-testid="slider-progress">
+        <span class="progress-fill"></span>
+      </div>
+    </section>
+
+    <section data-testid="widget-tooltip" aria-labelledby="tooltip-heading">
+      <h2 id="tooltip-heading">Tooltip</h2>
+      <button type="button" aria-describedby="tooltip-content" data-testid="tooltip-trigger">Hover or focus me</button>
+      <span id="tooltip-content" class="tooltip" role="tooltip" data-testid="tooltip-content" hidden>Tooltip text</span>
+    </section>
+  </main>
+</body>
+</html>
