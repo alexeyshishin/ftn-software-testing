@@ -121,9 +121,9 @@
     <section data-testid="widget-tabs" aria-labelledby="tabs-heading">
       <h2 id="tabs-heading">Tabs</h2>
       <div role="tablist" aria-label="Sections">
-        <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="tabpanel-overview" data-testid="tab-overview">Overview</button>
-        <button type="button" role="tab" id="tab-details" aria-selected="false" aria-controls="tabpanel-details" data-testid="tab-details">Details</button>
-        <button type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="tabpanel-settings" data-testid="tab-settings">Settings</button>
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="tabpanel-overview" data-testid="tab-overview" tabindex="0">Overview</button>
+        <button type="button" role="tab" id="tab-details" aria-selected="false" aria-controls="tabpanel-details" data-testid="tab-details" tabindex="-1">Details</button>
+        <button type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="tabpanel-settings" data-testid="tab-settings" tabindex="-1">Settings</button>
       </div>
       <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview" data-testid="tabpanel-overview">Overview content</div>
       <div role="tabpanel" id="tabpanel-details" aria-labelledby="tab-details" data-testid="tabpanel-details" hidden>Details content</div>
