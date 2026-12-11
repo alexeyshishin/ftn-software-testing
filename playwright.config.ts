@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 
 const VIEWPORT = { width: 1280, height: 720 };
 
@@ -44,7 +44,19 @@ function isCi(env: NodeJS.ProcessEnv): boolean {
   return !FALSY_CI_VALUES.includes((env.CI ?? '').trim().toLowerCase());
 }
 
+function isFaultRun(env: NodeJS.ProcessEnv): boolean {
+  return (env.FAULT_RUN ?? '').trim() === '1';
+}
+
 const ci = isCi(process.env);
+const faultRun = isFaultRun(process.env);
+
+const FULL_REPORTERS: ReporterDescription[] = [
+  ['list'],
+  ['html', { open: 'never' }],
+  ['./reporters/markdown-reporter.ts', { outputFile: REPORT_FILE }],
+];
+const FAULT_RUN_REPORTERS: ReporterDescription[] = [['list']];
 
 export default defineConfig({
   testDir: './tests',
@@ -53,17 +65,13 @@ export default defineConfig({
   workers: ci ? CI_WORKERS : LOCAL_WORKERS,
   forbidOnly: ci,
   globalTimeout: ci ? CI_GLOBAL_TIMEOUT_MS : NO_GLOBAL_TIMEOUT_MS,
-  reporter: [
-    ['list'],
-    ['html', { open: 'never' }],
-    ['./reporters/markdown-reporter.ts', { outputFile: REPORT_FILE }],
-  ],
+  reporter: faultRun ? FAULT_RUN_REPORTERS : FULL_REPORTERS,
   use: {
     baseURL: resolveBaseUrl(process.env.BASE_URL),
     locale: 'en-US',
     viewport: VIEWPORT,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: faultRun ? 'off' : 'retain-on-failure',
+    screenshot: faultRun ? 'off' : 'only-on-failure',
   },
   projects: [
     {
