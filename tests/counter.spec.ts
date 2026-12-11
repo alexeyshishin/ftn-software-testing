@@ -1,67 +1,79 @@
-import { expect, test } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { expect, test } from './support/fixtures';
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+const COUNTER_MAX = 10;
+
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('counter starts at 0 with decrement disabled', async ({ page }) => {
-  const counter = widget(page, 'counter');
-  await expect(counter.getByTestId('counter-value')).toHaveText('0');
-  await expect(counter.getByTestId('counter-decrement')).toBeDisabled();
-  await expect(counter.getByTestId('counter-increment')).toBeEnabled();
-  await expect(counter.getByTestId('counter-reset')).toBeEnabled();
+test('counter starts at 0 with decrement disabled', { tag: ['@REQ-COUNTER-01'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await expect(counter.value).toHaveText('0');
+  await expect(counter.decrementButton).toBeDisabled();
+  await expect(counter.incrementButton).toBeEnabled();
+  await expect(counter.resetButton).toBeEnabled();
 });
 
-test('increment raises value and enables decrement', async ({ page }) => {
-  const counter = widget(page, 'counter');
-  await counter.getByTestId('counter-increment').click();
-  await expect(counter.getByTestId('counter-value')).toHaveText('1');
-  await expect(counter.getByTestId('counter-decrement')).toBeEnabled();
-  await counter.getByTestId('counter-increment').click();
-  await expect(counter.getByTestId('counter-value')).toHaveText('2');
+test('increment raises value and enables decrement', { tag: ['@REQ-COUNTER-02'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await counter.increment();
+  await expect(counter.value).toHaveText('1');
+  await expect(counter.decrementButton).toBeEnabled();
+  await counter.increment();
+  await expect(counter.value).toHaveText('2');
 });
 
-test('decrement lowers value and stops at 0', async ({ page }) => {
-  const counter = widget(page, 'counter');
-  await counter.getByTestId('counter-increment').click();
-  await counter.getByTestId('counter-decrement').click();
-  await expect(counter.getByTestId('counter-value')).toHaveText('0');
-  await expect(counter.getByTestId('counter-decrement')).toBeDisabled();
+test('decrement lowers value and stops at 0', { tag: ['@REQ-COUNTER-02', '@REQ-COUNTER-03'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await counter.increment();
+  await counter.decrement();
+  await expect(counter.value).toHaveText('0');
+  await expect(counter.decrementButton).toBeDisabled();
 });
 
-test('counter stops at 10 and increment recovers after decrement', async ({ page }) => {
-  const counter = widget(page, 'counter');
-  for (let click = 0; click < 10; click += 1) {
-    await counter.getByTestId('counter-increment').click();
-  }
-  await expect(counter.getByTestId('counter-value')).toHaveText('10');
-  await expect(counter.getByTestId('counter-increment')).toBeDisabled();
-  await expect(counter.getByTestId('counter-decrement')).toBeEnabled();
+test('counter stops at 10 and increment recovers after decrement', { tag: ['@REQ-COUNTER-03'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await counter.increment(COUNTER_MAX);
+  await expect(counter.value).toHaveText('10');
+  await expect(counter.incrementButton).toBeDisabled();
+  await expect(counter.decrementButton).toBeEnabled();
 
-  await counter.getByTestId('counter-decrement').click();
-  await expect(counter.getByTestId('counter-value')).toHaveText('9');
-  await expect(counter.getByTestId('counter-increment')).toBeEnabled();
+  await counter.decrement();
+  await expect(counter.value).toHaveText('9');
+  await expect(counter.incrementButton).toBeEnabled();
 });
 
-test('reset returns counter to 0 from any value', async ({ page }) => {
-  const counter = widget(page, 'counter');
-  for (let click = 0; click < 3; click += 1) {
-    await counter.getByTestId('counter-increment').click();
-  }
-  await expect(counter.getByTestId('counter-value')).toHaveText('3');
-  await counter.getByTestId('counter-reset').click();
-  await expect(counter.getByTestId('counter-value')).toHaveText('0');
-  await expect(counter.getByTestId('counter-decrement')).toBeDisabled();
+test('reset returns counter to 0 from any value', { tag: ['@REQ-COUNTER-04'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await counter.increment(3);
+  await expect(counter.value).toHaveText('3');
+  await counter.reset();
+  await expect(counter.value).toHaveText('0');
+  await expect(counter.decrementButton).toBeDisabled();
 });
 
-test('reset works at the upper bound and re-enables increment', async ({ page }) => {
-  const counter = widget(page, 'counter');
-  for (let click = 0; click < 10; click += 1) {
-    await counter.getByTestId('counter-increment').click();
-  }
-  await expect(counter.getByTestId('counter-increment')).toBeDisabled();
-  await counter.getByTestId('counter-reset').click();
-  await expect(counter.getByTestId('counter-value')).toHaveText('0');
-  await expect(counter.getByTestId('counter-increment')).toBeEnabled();
+test('reset works at the upper bound and re-enables increment', { tag: ['@REQ-COUNTER-04'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await counter.increment(COUNTER_MAX);
+  await expect(counter.incrementButton).toBeDisabled();
+  await counter.reset();
+  await expect(counter.value).toHaveText('0');
+  await expect(counter.incrementButton).toBeEnabled();
+});
+
+test('forced click on the disabled decrement keeps the value at 0', { tag: ['@REQ-COUNTER-03'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await expect(counter.decrementButton).toBeDisabled();
+  await counter.forceClickDecrement();
+  await expect(counter.value).toHaveText('0');
+  await expect(counter.decrementButton).toBeDisabled();
+});
+
+test('forced click on the disabled increment keeps the value at 10', { tag: ['@REQ-COUNTER-03'] }, async ({ playground }) => {
+  const { counter } = playground;
+  await counter.increment(COUNTER_MAX);
+  await expect(counter.incrementButton).toBeDisabled();
+  await counter.forceClickIncrement();
+  await expect(counter.value).toHaveText('10');
+  await expect(counter.incrementButton).toBeDisabled();
 });

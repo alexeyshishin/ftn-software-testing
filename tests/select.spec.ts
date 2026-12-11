@@ -1,36 +1,34 @@
-import { expect, test } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { expect, test } from './support/fixtures';
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('select starts on the placeholder', async ({ page }) => {
-  const select = widget(page, 'select');
-  await expect(select.getByRole('combobox')).toHaveCount(1);
-  await expect(select.getByTestId('select-fruit')).toHaveValue('');
-  await expect(select.getByTestId('select-result')).toHaveText('Selected: none');
-  const optionValues = await select
-    .getByTestId('select-fruit')
-    .locator('option')
-    .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+test('select starts on the placeholder', { tag: ['@REQ-SELECT-01'] }, async ({ playground }) => {
+  const { select } = playground;
+  await expect(select.combobox).toHaveCount(1);
+  await expect(select.fruit).toHaveValue('');
+  await expect(select.result).toHaveText('Selected: none');
+  const optionValues = await select.options.evaluateAll((options) =>
+    options.map((option) => (option as HTMLOptionElement).value),
+  );
   expect(optionValues).toEqual(['', 'apple', 'banana', 'cherry']);
 });
 
-test('choosing a fruit updates the result', async ({ page }) => {
-  const select = widget(page, 'select');
-  await select.getByTestId('select-fruit').selectOption('banana');
-  await expect(select.getByTestId('select-fruit')).toHaveValue('banana');
-  await expect(select.getByTestId('select-result')).toHaveText('Selected: banana');
-  await select.getByTestId('select-fruit').selectOption('cherry');
-  await expect(select.getByTestId('select-result')).toHaveText('Selected: cherry');
+test('choosing a fruit updates the result', { tag: ['@REQ-SELECT-02'] }, async ({ playground }) => {
+  const { select } = playground;
+  await select.choose('banana');
+  await expect(select.fruit).toHaveValue('banana');
+  await expect(select.result).toHaveText('Selected: banana');
+  await select.choose('cherry');
+  await expect(select.result).toHaveText('Selected: cherry');
 });
 
-test('returning to the placeholder resets the result', async ({ page }) => {
-  const select = widget(page, 'select');
-  await select.getByTestId('select-fruit').selectOption('apple');
-  await expect(select.getByTestId('select-result')).toHaveText('Selected: apple');
-  await select.getByTestId('select-fruit').selectOption('');
-  await expect(select.getByTestId('select-fruit')).toHaveValue('');
-  await expect(select.getByTestId('select-result')).toHaveText('Selected: none');
+test('returning to the placeholder resets the result', { tag: ['@REQ-SELECT-02'] }, async ({ playground }) => {
+  const { select } = playground;
+  await select.choose('apple');
+  await expect(select.result).toHaveText('Selected: apple');
+  await select.choose('');
+  await expect(select.fruit).toHaveValue('');
+  await expect(select.result).toHaveText('Selected: none');
 });

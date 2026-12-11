@@ -1,82 +1,82 @@
-import { expect, test } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { CHECKBOX_ITEMS } from './pages/checkbox-widget';
+import { expect, test } from './support/fixtures';
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('checkbox group starts with nothing selected', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('0 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).not.toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', false);
-  for (const item of ['a', 'b', 'c']) {
-    await expect(checkbox.getByTestId(`checkbox-item-${item}`)).not.toBeChecked();
+test('checkbox group starts with nothing selected', { tag: ['@REQ-CHECKBOX-01'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  await expect(checkbox.count).toHaveText('0 of 3 selected');
+  await expect(checkbox.master).not.toBeChecked();
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', false);
+  for (const item of CHECKBOX_ITEMS) {
+    await expect(checkbox.item(item)).not.toBeChecked();
   }
 });
 
-test('selecting one item makes the master checkbox indeterminate', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  await checkbox.getByTestId('checkbox-item-a').check();
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('1 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', true);
-  await expect(checkbox.getByTestId('checkbox-all')).not.toBeChecked();
+test('selecting one item makes the master checkbox indeterminate', { tag: ['@REQ-CHECKBOX-02', '@REQ-CHECKBOX-03'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  await checkbox.checkItem('a');
+  await expect(checkbox.count).toHaveText('1 of 3 selected');
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', true);
+  await expect(checkbox.master).not.toBeChecked();
 });
 
-test('checking the master checkbox selects all items', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  await checkbox.getByTestId('checkbox-all').check();
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('3 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', false);
-  for (const item of ['a', 'b', 'c']) {
-    await expect(checkbox.getByTestId(`checkbox-item-${item}`)).toBeChecked();
+test('checking the master checkbox selects all items', { tag: ['@REQ-CHECKBOX-04'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  await checkbox.checkMaster();
+  await expect(checkbox.count).toHaveText('3 of 3 selected');
+  await expect(checkbox.master).toBeChecked();
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', false);
+  for (const item of CHECKBOX_ITEMS) {
+    await expect(checkbox.item(item)).toBeChecked();
   }
 });
 
-test('clicking the indeterminate master checkbox selects all items', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  await checkbox.getByTestId('checkbox-item-a').check();
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', true);
-  await checkbox.getByTestId('checkbox-all').click();
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('3 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', false);
-  for (const item of ['a', 'b', 'c']) {
-    await expect(checkbox.getByTestId(`checkbox-item-${item}`)).toBeChecked();
+test('clicking the indeterminate master checkbox selects all items', { tag: ['@REQ-CHECKBOX-04'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  await checkbox.checkItem('a');
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', true);
+  await checkbox.clickMaster();
+  await expect(checkbox.count).toHaveText('3 of 3 selected');
+  await expect(checkbox.master).toBeChecked();
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', false);
+  for (const item of CHECKBOX_ITEMS) {
+    await expect(checkbox.item(item)).toBeChecked();
   }
 });
 
-test('unchecking the master checkbox clears all items', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  await checkbox.getByTestId('checkbox-all').check();
-  await checkbox.getByTestId('checkbox-all').uncheck();
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('0 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).not.toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', false);
-  for (const item of ['a', 'b', 'c']) {
-    await expect(checkbox.getByTestId(`checkbox-item-${item}`)).not.toBeChecked();
+test('unchecking the master checkbox clears all items', { tag: ['@REQ-CHECKBOX-04'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  await checkbox.checkMaster();
+  await checkbox.uncheckMaster();
+  await expect(checkbox.count).toHaveText('0 of 3 selected');
+  await expect(checkbox.master).not.toBeChecked();
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', false);
+  for (const item of CHECKBOX_ITEMS) {
+    await expect(checkbox.item(item)).not.toBeChecked();
   }
 });
 
-test('clearing one item from a full selection returns to indeterminate', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  await checkbox.getByTestId('checkbox-all').check();
-  await checkbox.getByTestId('checkbox-item-b').uncheck();
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('2 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', true);
-  await expect(checkbox.getByTestId('checkbox-all')).not.toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-item-a')).toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-item-b')).not.toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-item-c')).toBeChecked();
+test('clearing one item from a full selection returns to indeterminate', { tag: ['@REQ-CHECKBOX-02', '@REQ-CHECKBOX-03'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  await checkbox.checkMaster();
+  await checkbox.uncheckItem('b');
+  await expect(checkbox.count).toHaveText('2 of 3 selected');
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', true);
+  await expect(checkbox.master).not.toBeChecked();
+  await expect(checkbox.item('a')).toBeChecked();
+  await expect(checkbox.item('b')).not.toBeChecked();
+  await expect(checkbox.item('c')).toBeChecked();
 });
 
-test('selecting all three items one by one checks the master checkbox', async ({ page }) => {
-  const checkbox = widget(page, 'checkbox');
-  for (const item of ['a', 'b', 'c']) {
-    await checkbox.getByTestId(`checkbox-item-${item}`).check();
+test('selecting all three items one by one checks the master checkbox', { tag: ['@REQ-CHECKBOX-02', '@REQ-CHECKBOX-03'] }, async ({ playground }) => {
+  const { checkbox } = playground;
+  for (const item of CHECKBOX_ITEMS) {
+    await checkbox.checkItem(item);
   }
-  await expect(checkbox.getByTestId('checkbox-count')).toHaveText('3 of 3 selected');
-  await expect(checkbox.getByTestId('checkbox-all')).toBeChecked();
-  await expect(checkbox.getByTestId('checkbox-all')).toHaveJSProperty('indeterminate', false);
+  await expect(checkbox.count).toHaveText('3 of 3 selected');
+  await expect(checkbox.master).toBeChecked();
+  await expect(checkbox.master).toHaveJSProperty('indeterminate', false);
 });

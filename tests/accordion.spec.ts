@@ -1,50 +1,45 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { ACCORDION_SECTIONS, type AccordionSection, type AccordionWidget } from './pages/accordion-widget';
+import { expect, test } from './support/fixtures';
 
-const SECTION_NUMBERS = [1, 2, 3] as const;
-
-async function expectOnlyOpen(page: Page, openNumber: number | null): Promise<void> {
-  const accordion = widget(page, 'accordion');
-  for (const number of SECTION_NUMBERS) {
-    const isOpen = number === openNumber;
-    await expect(accordion.getByTestId(`accordion-trigger-${number}`)).toHaveAttribute(
-      'aria-expanded',
-      String(isOpen),
-    );
+async function expectOnlyOpen(accordion: AccordionWidget, openSection: AccordionSection | null): Promise<void> {
+  for (const section of ACCORDION_SECTIONS) {
+    const isOpen = section === openSection;
+    await expect(accordion.trigger(section)).toHaveAttribute('aria-expanded', String(isOpen));
     if (isOpen) {
-      await expect(accordion.getByTestId(`accordion-panel-${number}`)).toBeVisible();
+      await expect(accordion.panel(section)).toBeVisible();
     } else {
-      await expect(accordion.getByTestId(`accordion-panel-${number}`)).toBeHidden();
+      await expect(accordion.panel(section)).toBeHidden();
     }
   }
 }
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('accordion starts fully collapsed', async ({ page }) => {
-  await expectOnlyOpen(page, null);
+test('accordion starts fully collapsed', { tag: ['@REQ-ACCORDION-01'] }, async ({ playground }) => {
+  await expectOnlyOpen(playground.accordion, null);
 });
 
-test('clicking a trigger opens its panel', async ({ page }) => {
-  await widget(page, 'accordion').getByTestId('accordion-trigger-1').click();
-  await expectOnlyOpen(page, 1);
+test('clicking a trigger opens its panel', { tag: ['@REQ-ACCORDION-02'] }, async ({ playground }) => {
+  const { accordion } = playground;
+  await accordion.clickTrigger(1);
+  await expectOnlyOpen(accordion, 1);
 });
 
-test('opening another panel closes the previous one', async ({ page }) => {
-  const accordion = widget(page, 'accordion');
-  await accordion.getByTestId('accordion-trigger-1').click();
-  await accordion.getByTestId('accordion-trigger-2').click();
-  await expectOnlyOpen(page, 2);
-  await accordion.getByTestId('accordion-trigger-3').click();
-  await expectOnlyOpen(page, 3);
+test('opening another panel closes the previous one', { tag: ['@REQ-ACCORDION-02'] }, async ({ playground }) => {
+  const { accordion } = playground;
+  await accordion.clickTrigger(1);
+  await accordion.clickTrigger(2);
+  await expectOnlyOpen(accordion, 2);
+  await accordion.clickTrigger(3);
+  await expectOnlyOpen(accordion, 3);
 });
 
-test('clicking the open trigger again closes its panel', async ({ page }) => {
-  const accordion = widget(page, 'accordion');
-  await accordion.getByTestId('accordion-trigger-2').click();
-  await expectOnlyOpen(page, 2);
-  await accordion.getByTestId('accordion-trigger-2').click();
-  await expectOnlyOpen(page, null);
+test('clicking the open trigger again closes its panel', { tag: ['@REQ-ACCORDION-03'] }, async ({ playground }) => {
+  const { accordion } = playground;
+  await accordion.clickTrigger(2);
+  await expectOnlyOpen(accordion, 2);
+  await accordion.clickTrigger(2);
+  await expectOnlyOpen(accordion, null);
 });

@@ -1,171 +1,203 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import type { FormWidget } from './pages/form-widget';
+import { expect, test } from './support/fixtures';
 
-interface FormFields {
-  name: Locator;
-  email: Locator;
-  submit: Locator;
-  reset: Locator;
-  nameError: Locator;
-  emailError: Locator;
-  success: Locator;
+const VALID_NAME = 'Ann';
+
+async function expectOnlyEmailRejected(form: FormWidget): Promise<void> {
+  await expect(form.emailError).toBeVisible();
+  await expect(form.email).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.nameError).toBeHidden();
+  await expect(form.success).toBeHidden();
 }
 
-function formFields(page: Page): FormFields {
-  const form = widget(page, 'form');
-  return {
-    name: form.getByTestId('form-name'),
-    email: form.getByTestId('form-email'),
-    submit: form.getByTestId('form-submit'),
-    reset: form.getByTestId('form-reset'),
-    nameError: form.getByTestId('form-name-error'),
-    emailError: form.getByTestId('form-email-error'),
-    success: form.getByTestId('form-success'),
-  };
+async function expectEmailAccepted(form: FormWidget): Promise<void> {
+  await expect(form.emailError).toBeHidden();
+  await expect(form.email).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.success).toHaveText(`Thanks, ${VALID_NAME}!`);
 }
 
-async function fillAndSubmit(fields: FormFields, name: string, email: string): Promise<void> {
-  await fields.name.fill(name);
-  await fields.email.fill(email);
-  await fields.submit.click();
-}
-
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('form starts clean with native validation disabled', async ({ page }) => {
-  const fields = formFields(page);
-  await expect(widget(page, 'form').locator('form')).toHaveAttribute('novalidate');
-  await expect(fields.nameError).toBeHidden();
-  await expect(fields.emailError).toBeHidden();
-  await expect(fields.success).toBeHidden();
-  await expect(fields.name).toHaveAccessibleDescription('');
-  await expect(fields.email).toHaveAccessibleDescription('');
+test('form starts clean with native validation disabled', { tag: ['@REQ-FORM-01'] }, async ({ playground }) => {
+  const { form } = playground;
+  await expect(form.formElement).toHaveAttribute('novalidate');
+  await expect(form.nameError).toBeHidden();
+  await expect(form.emailError).toBeHidden();
+  await expect(form.success).toBeHidden();
+  await expect(form.name).toHaveAccessibleDescription('');
+  await expect(form.email).toHaveAccessibleDescription('');
 });
 
-test('invalid fields expose their error text as the accessible description', async ({ page }) => {
-  const fields = formFields(page);
-  await fields.submit.click();
-  await expect(fields.name).toHaveAccessibleDescription('Name must be at least 2 characters');
-  await expect(fields.email).toHaveAccessibleDescription('Enter a valid email');
+test('invalid fields expose their error text as the accessible description', { tag: ['@REQ-FORM-04'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.submit();
+  await expect(form.name).toHaveAccessibleDescription('Name must be at least 2 characters');
+  await expect(form.email).toHaveAccessibleDescription('Enter a valid email');
 
-  await fillAndSubmit(fields, 'Ann', 'ann@example.com');
-  await expect(fields.name).toHaveAccessibleDescription('');
-  await expect(fields.email).toHaveAccessibleDescription('');
+  await form.fillAndSubmit('Ann', 'ann@example.com');
+  await expect(form.name).toHaveAccessibleDescription('');
+  await expect(form.email).toHaveAccessibleDescription('');
 });
 
-test('reset removes the accessible description of invalid fields', async ({ page }) => {
-  const fields = formFields(page);
-  await fields.submit.click();
-  await expect(fields.name).toHaveAccessibleDescription('Name must be at least 2 characters');
-  await fields.reset.click();
-  await expect(fields.name).toHaveAccessibleDescription('');
-  await expect(fields.email).toHaveAccessibleDescription('');
+test('reset removes the accessible description of invalid fields', { tag: ['@REQ-FORM-06'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.submit();
+  await expect(form.name).toHaveAccessibleDescription('Name must be at least 2 characters');
+  await form.reset();
+  await expect(form.name).toHaveAccessibleDescription('');
+  await expect(form.email).toHaveAccessibleDescription('');
 });
 
-test('surrounding whitespace is trimmed in the thank-you message', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, '  Ann  ', 'ann@example.com');
-  await expect(fields.success).toHaveText('Thanks, Ann!');
+test('surrounding whitespace is trimmed in the thank-you message', { tag: ['@REQ-FORM-02', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('  Ann  ', 'ann@example.com');
+  await expect(form.success).toHaveText('Thanks, Ann!');
 });
 
-test('empty submit shows both errors and marks fields invalid', async ({ page }) => {
-  const fields = formFields(page);
-  await fields.submit.click();
-  await expect(fields.nameError).toBeVisible();
-  await expect(fields.nameError).toHaveText('Name must be at least 2 characters');
-  await expect(fields.emailError).toBeVisible();
-  await expect(fields.emailError).toHaveText('Enter a valid email');
-  await expect(fields.name).toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.email).toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.success).toBeHidden();
+test('empty submit shows both errors and marks fields invalid', { tag: ['@REQ-FORM-02', '@REQ-FORM-03', '@REQ-FORM-04'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.submit();
+  await expect(form.nameError).toBeVisible();
+  await expect(form.nameError).toHaveText('Name must be at least 2 characters');
+  await expect(form.emailError).toBeVisible();
+  await expect(form.emailError).toHaveText('Enter a valid email');
+  await expect(form.name).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.email).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.success).toBeHidden();
 });
 
-test('invalid email alone shows only the email error', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, 'Ann', 'a@b');
-  await expect(fields.emailError).toBeVisible();
-  await expect(fields.nameError).toBeHidden();
-  await expect(fields.email).toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.name).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.success).toBeHidden();
+test('invalid email alone shows only the email error', { tag: ['@REQ-FORM-03', '@REQ-FORM-04'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('Ann', 'a@b');
+  await expect(form.emailError).toBeVisible();
+  await expect(form.nameError).toBeHidden();
+  await expect(form.email).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.name).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.success).toBeHidden();
 });
 
-test('one-character name alone shows only the name error', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, 'a', 'ann@example.com');
-  await expect(fields.nameError).toBeVisible();
-  await expect(fields.emailError).toBeHidden();
-  await expect(fields.name).toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.email).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.success).toBeHidden();
+test('one-character name alone shows only the name error', { tag: ['@REQ-FORM-02', '@REQ-FORM-04'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('a', 'ann@example.com');
+  await expect(form.nameError).toBeVisible();
+  await expect(form.emailError).toBeHidden();
+  await expect(form.name).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.email).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.success).toBeHidden();
 });
 
-test('whitespace around a one-character name does not make it valid', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, '   a   ', 'ann@example.com');
-  await expect(fields.nameError).toBeVisible();
-  await expect(fields.success).toBeHidden();
+test('whitespace around a one-character name does not make it valid', { tag: ['@REQ-FORM-02'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('   a   ', 'ann@example.com');
+  await expect(form.nameError).toBeVisible();
+  await expect(form.success).toBeHidden();
 });
 
-test('two-character name is the shortest valid name', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, 'Al', 'al@example.com');
-  await expect(fields.success).toBeVisible();
-  await expect(fields.success).toHaveText('Thanks, Al!');
-  await expect(fields.nameError).toBeHidden();
+test('two-character name is the shortest valid name', { tag: ['@REQ-FORM-02', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('Al', 'al@example.com');
+  await expect(form.success).toBeVisible();
+  await expect(form.success).toHaveText('Thanks, Al!');
+  await expect(form.nameError).toBeHidden();
 });
 
-test('valid submit shows the thank-you message and no errors', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, 'Ann', 'ann@example.com');
-  await expect(fields.success).toBeVisible();
-  await expect(fields.success).toHaveText('Thanks, Ann!');
-  await expect(fields.nameError).toBeHidden();
-  await expect(fields.emailError).toBeHidden();
-  await expect(fields.name).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.email).not.toHaveAttribute('aria-invalid', 'true');
+test('valid submit shows the thank-you message and no errors', { tag: ['@REQ-FORM-04', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('Ann', 'ann@example.com');
+  await expect(form.success).toBeVisible();
+  await expect(form.success).toHaveText('Thanks, Ann!');
+  await expect(form.nameError).toBeHidden();
+  await expect(form.emailError).toBeHidden();
+  await expect(form.name).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.email).not.toHaveAttribute('aria-invalid', 'true');
 });
 
-test('invalid resubmit hides the previous thank-you message', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, 'Ann', 'ann@example.com');
-  await expect(fields.success).toBeVisible();
-  await expect(fields.success).toHaveText('Thanks, Ann!');
+test('invalid resubmit hides the previous thank-you message', { tag: ['@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('Ann', 'ann@example.com');
+  await expect(form.success).toBeVisible();
+  await expect(form.success).toHaveText('Thanks, Ann!');
 
-  await fillAndSubmit(fields, 'a', 'ann@example.com');
-  await expect(fields.success).toBeHidden();
-  await expect(fields.nameError).toBeVisible();
+  await form.fillAndSubmit('a', 'ann@example.com');
+  await expect(form.success).toBeHidden();
+  await expect(form.nameError).toBeVisible();
 });
 
-test('correcting the fields clears errors and aria-invalid', async ({ page }) => {
-  const fields = formFields(page);
-  await fields.submit.click();
-  await expect(fields.nameError).toBeVisible();
-  await expect(fields.emailError).toBeVisible();
+test('correcting the fields clears errors and aria-invalid', { tag: ['@REQ-FORM-04', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.submit();
+  await expect(form.nameError).toBeVisible();
+  await expect(form.emailError).toBeVisible();
 
-  await fillAndSubmit(fields, 'Ann', 'ann@example.com');
-  await expect(fields.nameError).toBeHidden();
-  await expect(fields.emailError).toBeHidden();
-  await expect(fields.name).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.email).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(fields.success).toHaveText('Thanks, Ann!');
+  await form.fillAndSubmit('Ann', 'ann@example.com');
+  await expect(form.nameError).toBeHidden();
+  await expect(form.emailError).toBeHidden();
+  await expect(form.name).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.email).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.success).toHaveText('Thanks, Ann!');
 });
 
-test('reset clears the values, errors and success message', async ({ page }) => {
-  const fields = formFields(page);
-  await fillAndSubmit(fields, 'Ann', 'ann@example.com');
-  await expect(fields.success).toBeVisible();
-  await fields.reset.click();
-  await expect(fields.name).toHaveValue('');
-  await expect(fields.email).toHaveValue('');
-  await expect(fields.success).toBeHidden();
+test('reset clears the values, errors and success message', { tag: ['@REQ-FORM-06'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('Ann', 'ann@example.com');
+  await expect(form.success).toBeVisible();
+  await form.reset();
+  await expect(form.name).toHaveValue('');
+  await expect(form.email).toHaveValue('');
+  await expect(form.success).toBeHidden();
 
-  await fields.submit.click();
-  await expect(fields.nameError).toBeVisible();
-  await fields.reset.click();
-  await expect(fields.nameError).toBeHidden();
-  await expect(fields.emailError).toBeHidden();
-  await expect(fields.name).not.toHaveAttribute('aria-invalid', 'true');
+  await form.submit();
+  await expect(form.nameError).toBeVisible();
+  await form.reset();
+  await expect(form.nameError).toBeHidden();
+  await expect(form.emailError).toBeHidden();
+  await expect(form.name).not.toHaveAttribute('aria-invalid', 'true');
+});
+
+test('whitespace-only name is rejected', { tag: ['@REQ-FORM-02', '@REQ-FORM-04'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit('  ', 'ann@example.com');
+  await expect(form.nameError).toBeVisible();
+  await expect(form.name).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.emailError).toBeHidden();
+  await expect(form.success).toBeHidden();
+});
+
+test('email without @ is rejected', { tag: ['@REQ-FORM-03'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit(VALID_NAME, 'annexample.com');
+  await expectOnlyEmailRejected(form);
+});
+
+test('email with a space inside is rejected', { tag: ['@REQ-FORM-03'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit(VALID_NAME, 'ann @example.com');
+  await expectOnlyEmailRejected(form);
+});
+
+test('email with two @ signs is rejected', { tag: ['@REQ-FORM-03'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit(VALID_NAME, 'ann@@example.com');
+  await expectOnlyEmailRejected(form);
+});
+
+test('email with a subdomain is accepted', { tag: ['@REQ-FORM-03', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit(VALID_NAME, 'ann@mail.example.com');
+  await expectEmailAccepted(form);
+});
+
+test('surrounding spaces in the email are stripped by the browser', { tag: ['@REQ-FORM-03', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit(VALID_NAME, '  ann@example.com  ');
+  await expect(form.email).toHaveValue('ann@example.com');
+  await expectEmailAccepted(form);
+});
+
+test('email with a trailing dot is accepted by the current pattern', { tag: ['@REQ-FORM-03', '@REQ-FORM-05'] }, async ({ playground }) => {
+  const { form } = playground;
+  await form.fillAndSubmit(VALID_NAME, 'a@b.c.');
+  await expectEmailAccepted(form);
 });
