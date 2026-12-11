@@ -1,50 +1,80 @@
-import { expect, test } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { expect, test } from './support/fixtures';
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('text field starts empty with clear disabled', async ({ page }) => {
-  const text = widget(page, 'text');
-  await expect(text.getByTestId('text-input')).toHaveValue('');
-  await expect(text.getByTestId('text-input')).toHaveAttribute('maxlength', '20');
-  await expect(text.getByTestId('text-echo')).toHaveText('(empty)');
-  await expect(text.getByTestId('text-count')).toHaveText('0 / 20');
-  await expect(text.getByTestId('text-clear')).toBeDisabled();
+test('text field starts empty with clear disabled', { tag: ['@REQ-TEXT-01'] }, async ({ playground }) => {
+  const { text } = playground;
+  await expect(text.input).toHaveValue('');
+  await expect(text.input).toHaveAttribute('maxlength', '20');
+  await expect(text.echo).toHaveText('(empty)');
+  await expect(text.count).toHaveText('0 / 20');
+  await expect(text.clearButton).toBeDisabled();
 });
 
-test('typing echoes the value and updates the counter', async ({ page }) => {
-  const text = widget(page, 'text');
-  await text.getByTestId('text-input').fill('hello');
-  await expect(text.getByTestId('text-echo')).toHaveText('hello');
-  await expect(text.getByTestId('text-count')).toHaveText('5 / 20');
-  await expect(text.getByTestId('text-clear')).toBeEnabled();
+test('typing echoes the value and updates the counter', { tag: ['@REQ-TEXT-02'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.fill('hello');
+  await expect(text.echo).toHaveText('hello');
+  await expect(text.count).toHaveText('5 / 20');
+  await expect(text.clearButton).toBeEnabled();
 });
 
-test('input is limited to 20 characters', async ({ page }) => {
-  const text = widget(page, 'text');
-  await text.getByTestId('text-input').pressSequentially('abcdefghijklmnopqrstuvwxy');
-  await expect(text.getByTestId('text-input')).toHaveValue('abcdefghijklmnopqrst');
-  await expect(text.getByTestId('text-echo')).toHaveText('abcdefghijklmnopqrst');
-  await expect(text.getByTestId('text-count')).toHaveText('20 / 20');
+test('input is limited to 20 characters', { tag: ['@REQ-TEXT-03'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.typeSequentially('abcdefghijklmnopqrstuvwxy');
+  await expect(text.input).toHaveValue('abcdefghijklmnopqrst');
+  await expect(text.echo).toHaveText('abcdefghijklmnopqrst');
+  await expect(text.count).toHaveText('20 / 20');
 });
 
-test('clear empties the field and disables itself', async ({ page }) => {
-  const text = widget(page, 'text');
-  await text.getByTestId('text-input').fill('something');
-  await text.getByTestId('text-clear').click();
-  await expect(text.getByTestId('text-input')).toHaveValue('');
-  await expect(text.getByTestId('text-echo')).toHaveText('(empty)');
-  await expect(text.getByTestId('text-count')).toHaveText('0 / 20');
-  await expect(text.getByTestId('text-clear')).toBeDisabled();
+test('clear empties the field and disables itself', { tag: ['@REQ-TEXT-04'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.fill('something');
+  await text.clear();
+  await expect(text.input).toHaveValue('');
+  await expect(text.echo).toHaveText('(empty)');
+  await expect(text.count).toHaveText('0 / 20');
+  await expect(text.clearButton).toBeDisabled();
 });
 
-test('deleting all typed characters restores the empty state', async ({ page }) => {
-  const text = widget(page, 'text');
-  await text.getByTestId('text-input').fill('abc');
-  await text.getByTestId('text-input').fill('');
-  await expect(text.getByTestId('text-echo')).toHaveText('(empty)');
-  await expect(text.getByTestId('text-count')).toHaveText('0 / 20');
-  await expect(text.getByTestId('text-clear')).toBeDisabled();
+test('deleting all typed characters restores the empty state', { tag: ['@REQ-TEXT-02'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.fill('abc');
+  await text.fill('');
+  await expect(text.echo).toHaveText('(empty)');
+  await expect(text.count).toHaveText('0 / 20');
+  await expect(text.clearButton).toBeDisabled();
+});
+
+test('typing 19 characters keeps all 19', { tag: ['@REQ-TEXT-02', '@REQ-TEXT-03'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.typeSequentially('abcdefghijklmnopqrs');
+  await expect(text.input).toHaveValue('abcdefghijklmnopqrs');
+  await expect(text.echo).toHaveText('abcdefghijklmnopqrs');
+  await expect(text.count).toHaveText('19 / 20');
+});
+
+test('typing 20 characters fills the field to the limit', { tag: ['@REQ-TEXT-02', '@REQ-TEXT-03'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.typeSequentially('abcdefghijklmnopqrst');
+  await expect(text.input).toHaveValue('abcdefghijklmnopqrst');
+  await expect(text.echo).toHaveText('abcdefghijklmnopqrst');
+  await expect(text.count).toHaveText('20 / 20');
+});
+
+test('typing 21 characters drops the 21st', { tag: ['@REQ-TEXT-03'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.typeSequentially('abcdefghijklmnopqrstu');
+  await expect(text.input).toHaveValue('abcdefghijklmnopqrst');
+  await expect(text.echo).toHaveText('abcdefghijklmnopqrst');
+  await expect(text.count).toHaveText('20 / 20');
+});
+
+test('clear moves focus back to the text field', { tag: ['@REQ-TEXT-04'] }, async ({ playground }) => {
+  const { text } = playground;
+  await text.fill('abc');
+  await text.clear();
+  await expect(text.input).toBeFocused();
 });

@@ -1,45 +1,45 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { TAB_NAMES, type TabName, type TabsWidget } from './pages/tabs-widget';
+import { expect, test } from './support/fixtures';
 
-const TAB_NAMES = ['overview', 'details', 'settings'] as const;
-
-async function expectOnlySelected(page: Page, selectedName: (typeof TAB_NAMES)[number]): Promise<void> {
-  const tabs = widget(page, 'tabs');
+async function expectOnlySelected(tabs: TabsWidget, selectedName: TabName): Promise<void> {
   for (const name of TAB_NAMES) {
     const isSelected = name === selectedName;
-    await expect(tabs.getByTestId(`tab-${name}`)).toHaveAttribute('aria-selected', String(isSelected));
+    await expect(tabs.tab(name)).toHaveAttribute('aria-selected', String(isSelected));
     if (isSelected) {
-      await expect(tabs.getByTestId(`tabpanel-${name}`)).toBeVisible();
+      await expect(tabs.panel(name)).toBeVisible();
     } else {
-      await expect(tabs.getByTestId(`tabpanel-${name}`)).toBeHidden();
+      await expect(tabs.panel(name)).toBeHidden();
     }
   }
-  await expect(tabs.getByRole('tab', { selected: true })).toHaveCount(1);
-  await expect(tabs.getByRole('tabpanel')).toHaveCount(1);
+  await expect(tabs.selectedTabs).toHaveCount(1);
+  await expect(tabs.visiblePanels).toHaveCount(1);
 }
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('tabs start on overview', async ({ page }) => {
-  await expect(widget(page, 'tabs').getByRole('tab')).toHaveCount(3);
-  await expectOnlySelected(page, 'overview');
+test('tabs start on overview', { tag: ['@REQ-TABS-01'] }, async ({ playground }) => {
+  const { tabs } = playground;
+  await expect(tabs.tabs).toHaveCount(3);
+  await expectOnlySelected(tabs, 'overview');
 });
 
-test('clicking details shows the details panel', async ({ page }) => {
-  await widget(page, 'tabs').getByTestId('tab-details').click();
-  await expectOnlySelected(page, 'details');
+test('clicking details shows the details panel', { tag: ['@REQ-TABS-02'] }, async ({ playground }) => {
+  const { tabs } = playground;
+  await tabs.select('details');
+  await expectOnlySelected(tabs, 'details');
 });
 
-test('clicking settings shows the settings panel', async ({ page }) => {
-  await widget(page, 'tabs').getByTestId('tab-settings').click();
-  await expectOnlySelected(page, 'settings');
+test('clicking settings shows the settings panel', { tag: ['@REQ-TABS-02'] }, async ({ playground }) => {
+  const { tabs } = playground;
+  await tabs.select('settings');
+  await expectOnlySelected(tabs, 'settings');
 });
 
-test('returning to overview restores the first panel', async ({ page }) => {
-  const tabs = widget(page, 'tabs');
-  await tabs.getByTestId('tab-settings').click();
-  await tabs.getByTestId('tab-overview').click();
-  await expectOnlySelected(page, 'overview');
+test('returning to overview restores the first panel', { tag: ['@REQ-TABS-02'] }, async ({ playground }) => {
+  const { tabs } = playground;
+  await tabs.select('settings');
+  await tabs.select('overview');
+  await expectOnlySelected(tabs, 'overview');
 });

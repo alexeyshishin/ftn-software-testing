@@ -1,34 +1,23 @@
-import { expect, test } from '@playwright/test';
-import { WIDGET_NAMES, openPlayground, originOf, widget } from './support/playground';
+import { expect, test } from './support/fixtures';
+import { originOf, WIDGET_NAMES } from './support/playground';
 
-const INTERACTIVE_SELECTOR = [
-  'button',
-  'input:not([type="hidden"])',
-  'select',
-  'textarea',
-  'summary',
-  '[role="switch"]',
-  '[role="tab"]',
-  '[tabindex]',
-].join(', ');
-
-test('page has expected title, language and heading', async ({ page }) => {
-  await openPlayground(page);
+test('page has expected title, language and heading', { tag: ['@REQ-PAGE-01'] }, async ({ page, playground }) => {
+  await playground.open();
   await expect(page).toHaveTitle('UI Playground');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByTestId('page-title')).toHaveText('UI Playground');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('UI Playground');
+  await expect(playground.html).toHaveAttribute('lang', 'en');
+  await expect(playground.title).toHaveText('UI Playground');
+  await expect(playground.mainHeading).toHaveText('UI Playground');
 });
 
-test('page renders all 13 widget sections', async ({ page }) => {
-  await openPlayground(page);
-  await expect(page.locator('section[data-testid^="widget-"]')).toHaveCount(13);
+test('page renders all 13 widget sections', { tag: ['@REQ-PAGE-02'] }, async ({ playground }) => {
+  await playground.open();
+  await expect(playground.widgetSections).toHaveCount(13);
   for (const name of WIDGET_NAMES) {
-    await expect(widget(page, name)).toBeVisible();
+    await expect(playground.section(name)).toBeVisible();
   }
 });
 
-test('page emits no console errors and no page errors', async ({ page }) => {
+test('page emits no console errors and no page errors', { tag: ['@REQ-PAGE-03'] }, async ({ page, playground }) => {
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') {
@@ -38,11 +27,11 @@ test('page emits no console errors and no page errors', async ({ page }) => {
   page.on('pageerror', (error) => {
     problems.push(`pageerror: ${error.message}`);
   });
-  await openPlayground(page);
+  await playground.open();
   expect(problems).toEqual([]);
 });
 
-test('page requests only same-origin resources', async ({ page, baseURL }) => {
+test('page requests only same-origin resources', { tag: ['@REQ-PAGE-04'] }, async ({ page, playground, baseURL }) => {
   const requestedOrigins = new Set<string>();
   page.on('request', (request) => {
     const url = new URL(request.url());
@@ -50,20 +39,20 @@ test('page requests only same-origin resources', async ({ page, baseURL }) => {
       requestedOrigins.add(url.origin);
     }
   });
-  await openPlayground(page);
+  await playground.open();
   expect([...requestedOrigins]).toEqual([originOf(baseURL)]);
 });
 
-test('stylesheet and script load with status 200 and take effect', async ({ page }) => {
+test('stylesheet and script load with status 200 and take effect', { tag: ['@REQ-PAGE-04'] }, async ({ page, playground }) => {
   const statusByFileName = new Map<string, number>();
   page.on('response', (response) => {
     const fileName = new URL(response.url()).pathname.split('/').pop() ?? '';
     statusByFileName.set(fileName, response.status());
   });
-  await openPlayground(page);
+  await playground.open();
   expect(statusByFileName.get('styles.css')).toBe(200);
   expect(statusByFileName.get('app.js')).toBe(200);
-  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  await expect(playground.html).toHaveAttribute('data-ready', 'true');
 
   const displayOfHiddenProbe = await page.evaluate(() => {
     const probe = document.createElement('div');
@@ -77,9 +66,9 @@ test('stylesheet and script load with status 200 and take effect', async ({ page
   expect(displayOfHiddenProbe).toBe('none');
 });
 
-test('static data-testid values are unique', async ({ page }) => {
-  await openPlayground(page);
-  const duplicates = await page.locator('[data-testid]').evaluateAll((elements) => {
+test('static data-testid values are unique', { tag: ['@REQ-PAGE-05'] }, async ({ playground }) => {
+  await playground.open();
+  const duplicates = await playground.elementsWithTestId.evaluateAll((elements) => {
     const occurrences = new Map<string, number>();
     for (const element of elements) {
       const testId = element.getAttribute('data-testid') ?? '';
@@ -90,16 +79,15 @@ test('static data-testid values are unique', async ({ page }) => {
   expect(duplicates).toEqual([]);
 });
 
-test('every interactive element has a non-empty data-testid', async ({ page }) => {
-  await openPlayground(page);
-  const todo = widget(page, 'todo');
-  await todo.getByTestId('todo-input').fill('Meta check task');
-  await todo.getByTestId('todo-add').click();
-  await expect(todo.getByTestId('todo-item')).toHaveCount(1);
-  await expect(page.getByTestId('modal-confirm')).toHaveCount(1);
-  await expect(page.getByTestId('modal-cancel')).toHaveCount(1);
+test('every interactive element has a non-empty data-testid', { tag: ['@REQ-PAGE-05'] }, async ({ playground }) => {
+  await playground.open();
+  const { todo, modal } = playground;
+  await todo.add('Meta check task');
+  await expect(todo.items).toHaveCount(1);
+  await expect(modal.confirmButton).toHaveCount(1);
+  await expect(modal.cancelButton).toHaveCount(1);
 
-  const report = await page.locator(INTERACTIVE_SELECTOR).evaluateAll((elements) => {
+  const report = await playground.interactiveElements.evaluateAll((elements) => {
     const focusable = elements.filter((element) => {
       const tabindex = element.getAttribute('tabindex');
       return tabindex === null || Number(tabindex) >= 0;

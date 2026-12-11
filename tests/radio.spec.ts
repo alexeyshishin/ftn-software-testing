@@ -1,38 +1,36 @@
-import { expect, test } from '@playwright/test';
-import { openPlayground, widget } from './support/playground';
+import { expect, test } from './support/fixtures';
 
-test.beforeEach(async ({ page }) => {
-  await openPlayground(page);
+test.beforeEach(async ({ playground }) => {
+  await playground.open();
 });
 
-test('radio group starts with no selection', async ({ page }) => {
-  const radio = widget(page, 'radio');
-  await expect(radio.getByTestId('radio-result')).toHaveText('Size: none');
-  await expect(radio.getByRole('radio')).toHaveCount(3);
-  await expect(radio.getByRole('radio', { checked: true })).toHaveCount(0);
+test('radio group starts with no selection', { tag: ['@REQ-RADIO-01'] }, async ({ playground }) => {
+  const { radio } = playground;
+  await expect(radio.result).toHaveText('Size: none');
+  await expect(radio.radios).toHaveCount(3);
+  await expect(radio.checkedRadios).toHaveCount(0);
 });
 
-test('choosing medium updates the result', async ({ page }) => {
-  const radio = widget(page, 'radio');
-  await radio.getByTestId('radio-size-medium').check();
-  await expect(radio.getByTestId('radio-size-medium')).toBeChecked();
-  await expect(radio.getByTestId('radio-result')).toHaveText('Size: medium');
+test('choosing medium updates the result', { tag: ['@REQ-RADIO-02'] }, async ({ playground }) => {
+  const { radio } = playground;
+  await radio.choose('medium');
+  await expect(radio.size('medium')).toBeChecked();
+  await expect(radio.result).toHaveText('Size: medium');
 });
 
-test('choosing another size unchecks the previous one', async ({ page }) => {
-  const radio = widget(page, 'radio');
-  await radio.getByTestId('radio-size-medium').check();
-  await radio.getByTestId('radio-size-large').check();
-  await expect(radio.getByTestId('radio-size-large')).toBeChecked();
-  await expect(radio.getByTestId('radio-size-medium')).not.toBeChecked();
-  await expect(radio.getByTestId('radio-size-small')).not.toBeChecked();
-  await expect(radio.getByRole('radio', { checked: true })).toHaveCount(1);
-  await expect(radio.getByTestId('radio-result')).toHaveText('Size: large');
+test('choosing another size unchecks the previous one', { tag: ['@REQ-RADIO-02', '@REQ-RADIO-03'] }, async ({ playground }) => {
+  const { radio } = playground;
+  await radio.choose('medium');
+  await radio.choose('large');
+  await expect(radio.size('large')).toBeChecked();
+  await expect(radio.size('medium')).not.toBeChecked();
+  await expect(radio.size('small')).not.toBeChecked();
+  await expect(radio.checkedRadios).toHaveCount(1);
+  await expect(radio.result).toHaveText('Size: large');
 });
 
-test('all radios share one name so only one can be selected', async ({ page }) => {
-  const radio = widget(page, 'radio');
-  const names = await radio.getByRole('radio').evaluateAll((inputs) =>
+test('all radios share one name so only one can be selected', { tag: ['@REQ-RADIO-03'] }, async ({ playground }) => {
+  const names = await playground.radio.radios.evaluateAll((inputs) =>
     inputs.map((input) => (input as HTMLInputElement).name),
   );
   expect(names).toHaveLength(3);
