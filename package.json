@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
+    "test:faults": "sh scripts/fault-injection.sh",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report",
     "lint": "biome lint",
